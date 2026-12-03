@@ -43,8 +43,12 @@ export function Agents() {
           className="mb-12 flex flex-col items-center text-center sm:mb-16"
         >
           <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Featured agents
+            Autonomous Agents
           </h2>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            Purpose-built AI assistants designed to automate engineering and
+            operational workflows.
+          </p>
         </motion.div>
 
         {/* Featured Agents Grid */}

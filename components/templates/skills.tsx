@@ -190,7 +190,7 @@ export function Skills() {
             className="mb-6 flex flex-wrap items-center justify-between gap-4"
           >
             <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-              Explore skills by category
+              Browse by Category
             </h2>
             <Button
               type="button"
@@ -239,8 +239,12 @@ export function Skills() {
               className="mb-8 flex flex-col items-center text-center sm:mb-10"
             >
               <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                Featured skills
+                Agent Skills
               </h2>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+                Modular capabilities, structured instructions, and reusable
+                workflows to extend your AI agents.
+              </p>
             </motion.div>
 
             {filteredFeaturedSkills.length > 0 ? (
@@ -270,7 +274,7 @@ export function Skills() {
         <section className="relative w-full border-t border-border/50 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
           <div className="container mx-auto max-w-6xl">
             <h2 className="mb-4 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              Coming Soon...
+              Recently Added
             </h2>
 
             <ul className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border bg-card/60 backdrop-blur-sm">

@@ -3,12 +3,20 @@
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { Menu } from "lucide-react";
+import { LogOut, Menu, User as UserIcon } from "lucide-react";
+import type { User } from "@supabase/supabase-js";
 import Logo from "@/components/assets/brandlogo.png"
 
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import {
   Sheet,
@@ -16,7 +24,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-const navLinks = [
+const publicNavLinks = [
   { name: "Home", href: "/" },
   { name: "Explore", href: "/explore" },
   { name: "Agents", href: "/agents" },
@@ -26,9 +34,17 @@ const navLinks = [
   { name: "Tools", href: "/tools" },
 ];
 
+const developerNavLinks = [
+  { name: "Builder", href: "/builder" },
+  { name: "Documentation", href: "/documentation" },
+  { name: "Playground", href: "/playground" },
+];
+
 export function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [isScrolled, setIsScrolled] = React.useState(false);
+  const [user, setUser] = React.useState<User | null>(null);
 
   React.useEffect(() => {
     const handleScroll = () => {
@@ -37,6 +53,34 @@ export function Navbar() {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  React.useEffect(() => {
+    const supabase = createClient();
+
+    supabase.auth.getUser().then(({ data }) => {
+      setUser(data.user ?? null);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  const handleSignOut = async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    setUser(null);
+    router.push("/login");
+    router.refresh();
+  };
+
+  const activeNavLinks = user ? developerNavLinks : publicNavLinks;
 
   return (
     <motion.header
@@ -66,7 +110,12 @@ export function Navbar() {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
-            {navLinks.map((link) => {
+            {user && (
+              <span className="rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-[11px] font-semibold tracking-widest text-muted-foreground uppercase">
+                Developer Workspace
+              </span>
+            )}
+            {activeNavLinks.map((link) => {
               const isActive =
                 link.href === "/"
                   ? pathname === "/"
@@ -96,13 +145,44 @@ export function Navbar() {
 
           {/* Desktop Action Buttons */}
           <div className="hidden md:flex items-center space-x-4">
-            <Button
-              className="font-medium transition-transform hover:-translate-y-0.5"
-              render={<Link href="/explore" />}
-              nativeButton={false}
-            >
-              Get Started
-            </Button>
+            {user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="cursor-pointer rounded-full"
+                    />
+                  }
+                >
+                  <UserIcon className="size-4" />
+                  <span className="sr-only">Account menu</span>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  sideOffset={10}
+                  className="w-44 p-1.5"
+                >
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onClick={handleSignOut}
+                    className="cursor-pointer gap-2.5 px-3 py-2"
+                  >
+                    <LogOut className="size-4" />
+                    <span>Sign Out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Button
+                className="font-medium transition-transform hover:-translate-y-0.5"
+                render={<Link href="/login" />}
+                nativeButton={false}
+              >
+                Get Started
+              </Button>
+            )}
           </div>
 
           {/* Mobile Menu Toggle */}
@@ -130,7 +210,12 @@ export function Navbar() {
 
                   {/* Links */}
                   <nav className="flex flex-col space-y-2 flex-1">
-                    {navLinks.map((link) => {
+                    {user && (
+                      <span className="pb-1 text-[11px] font-semibold tracking-widest text-muted-foreground uppercase">
+                        Developer Workspace
+                      </span>
+                    )}
+                    {activeNavLinks.map((link) => {
                       const isActive =
                         link.href === "/"
                           ? pathname === "/"
@@ -154,14 +239,25 @@ export function Navbar() {
 
                   {/* Actions */}
                   <div className="flex flex-col gap-2 mt-auto pb-12 pr-6">
-                    <Button
-                      variant="default"
-                      className="w-full justify-center"
-                      render={<Link href="/explore" />}
-                      nativeButton={false}
-                    >
-                      Get Started
-                    </Button>
+                    {user ? (
+                      <Button
+                        variant="outline"
+                        onClick={handleSignOut}
+                        className="w-full cursor-pointer justify-center"
+                      >
+                        <LogOut className="mr-2 size-4" />
+                        <span>Sign Out</span>
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="default"
+                        className="w-full justify-center"
+                        render={<Link href="/login" />}
+                        nativeButton={false}
+                      >
+                        Get Started
+                      </Button>
+                    )}
                   </div>
                 </div>
               </SheetContent>
