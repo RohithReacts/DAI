@@ -35,7 +35,7 @@ export async function updateSession(request: NextRequest) {
   const isAuthenticated = Boolean(data?.claims);
 
   const { pathname } = request.nextUrl;
-  const protectedRoutes = ["/builder", "/documentation", "/playground"];
+  const protectedRoutes = ["/documentation", "/playground"];
   const isProtectedRoute = protectedRoutes.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`)
   );

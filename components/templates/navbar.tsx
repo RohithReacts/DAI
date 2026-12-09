@@ -35,7 +35,6 @@ const publicNavLinks = [
 ];
 
 const developerNavLinks = [
-  { name: "Builder", href: "/builder" },
   { name: "Documentation", href: "/documentation" },
   { name: "Playground", href: "/playground" },
 ];

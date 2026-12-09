@@ -78,6 +78,10 @@ export function Explore() {
           <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
             Explore the ecosystem
           </h2>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            Every natural-language prompt is matched to the right agent, skill,
+            connector, playbook, or tool across the platform.
+          </p>
         </motion.div>
 
         {/* Cards Grid */}

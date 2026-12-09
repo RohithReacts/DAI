@@ -7,18 +7,26 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Home",
-  description: "Everything you need to build powerful AI agents.",
+  description:
+    "A prompt-based chat interface where natural language requests are automatically routed to the right agent, skill, connector, playbook, or tool.",
 };
 
 export default async function Home() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  const isAuthenticated = Boolean(data?.claims);
+  const claims = data?.claims;
+  const isAuthenticated = Boolean(claims);
 
   if (isAuthenticated) {
+    const email = typeof claims?.email === "string" ? claims.email : "";
+    const handle = email ? email.split("@")[0].replace(/[._-]+/g, " ") : "";
+    const userName = handle
+      ? handle.charAt(0).toUpperCase() + handle.slice(1)
+      : undefined;
+
     return (
       <main className="flex flex-1 flex-col bg-background font-sans">
-        <DeveloperHome />
+        <DeveloperHome userName={userName} />
       </main>
     );
   }
