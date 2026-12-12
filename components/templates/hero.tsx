@@ -85,7 +85,7 @@ export function Hero() {
             variant="outline"
             size="lg"
             className="group h-11 rounded-lg px-6 font-medium transition-transform hover:-translate-y-0.5"
-            render={<Link href="#agents" />}
+            render={<Link href="/login" />}
             nativeButton={false}
           >
             <span>Build an Agent</span>

@@ -35,20 +35,19 @@ export async function updateSession(request: NextRequest) {
   const isAuthenticated = Boolean(data?.claims);
 
   const { pathname } = request.nextUrl;
-  const protectedRoutes = ["/documentation", "/playground"];
-  const isProtectedRoute = protectedRoutes.some(
-    (route) => pathname === route || pathname.startsWith(`${route}/`)
-  );
+  const isAgentsRoute = pathname === "/agents" || pathname.startsWith("/agents/");
+  const isApiOrAuthRoute = pathname === "/api" || pathname.startsWith("/api/") ||
+    pathname === "/auth" || pathname.startsWith("/auth/");
 
-  if (!isAuthenticated && isProtectedRoute) {
+  if (!isAuthenticated && isAgentsRoute) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);
   }
 
-  if (isAuthenticated && (pathname === "/login" || pathname === "/signup")) {
+  if (isAuthenticated && !isAgentsRoute && !isApiOrAuthRoute) {
     const url = request.nextUrl.clone();
-    url.pathname = "/";
+    url.pathname = "/agents";
     return NextResponse.redirect(url);
   }
 

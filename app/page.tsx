@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Hero } from "@/components/templates/hero";
 import { Explore } from "@/components/templates/explore";
-import { Agents } from "@/components/templates/agents";
-import { DeveloperHome } from "@/components/templates/developer-home";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -14,28 +13,16 @@ export const metadata: Metadata = {
 export default async function Home() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  const claims = data?.claims;
-  const isAuthenticated = Boolean(claims);
+  const isAuthenticated = Boolean(data?.claims);
 
   if (isAuthenticated) {
-    const email = typeof claims?.email === "string" ? claims.email : "";
-    const handle = email ? email.split("@")[0].replace(/[._-]+/g, " ") : "";
-    const userName = handle
-      ? handle.charAt(0).toUpperCase() + handle.slice(1)
-      : undefined;
-
-    return (
-      <main className="flex flex-1 flex-col bg-background font-sans">
-        <DeveloperHome userName={userName} />
-      </main>
-    );
+    redirect("/agents");
   }
 
   return (
     <main className="flex flex-1 flex-col bg-background font-sans">
       <Hero />
       <Explore />
-      <Agents />
     </main>
   );
 }

@@ -85,7 +85,7 @@ export function AuthForm({ mode, initialError }: AuthFormProps) {
           return;
         }
 
-        router.push("/");
+        router.push("/agents");
         router.refresh();
       } else {
         const { data, error: signUpError } = await supabase.auth.signUp({
@@ -102,7 +102,7 @@ export function AuthForm({ mode, initialError }: AuthFormProps) {
         }
 
         if (data.session) {
-          router.push("/");
+          router.push("/agents");
           router.refresh();
         } else {
           setSuccessMessage(

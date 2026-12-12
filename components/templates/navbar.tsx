@@ -27,7 +27,6 @@ import {
 const publicNavLinks = [
   { name: "Home", href: "/" },
   { name: "Explore", href: "/explore" },
-  { name: "Agents", href: "/agents" },
   { name: "Skills", href: "/skills" },
   { name: "Connectors", href: "/connectors" },
   { name: "Playbooks", href: "/playbooks" },
@@ -35,14 +34,14 @@ const publicNavLinks = [
 ];
 
 const developerNavLinks = [
-  { name: "Documentation", href: "/documentation" },
-  { name: "Playground", href: "/playground" },
+  { name: "Agents", href: "/agents" },
 ];
 
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const [isScrolled, setIsScrolled] = React.useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const [user, setUser] = React.useState<User | null>(null);
 
   React.useEffect(() => {
@@ -95,7 +94,10 @@ export function Navbar() {
         <div className="flex items-center justify-between h-16 sm:h-20">
           {/* Logo */}
           <div className="flex-shrink-0 flex items-center">
-            <Link href="/" className="flex items-center gap-2 group">
+            <Link
+              href={user ? "/agents" : "/"}
+              className="flex items-center gap-2 group"
+            >
               <motion.div
                 whileHover={{ rotate: 180 }}
                 transition={{ duration: 0.3 }}
@@ -109,11 +111,6 @@ export function Navbar() {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
-            {user && (
-              <span className="rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-[11px] font-semibold tracking-widest text-muted-foreground uppercase">
-                Developer Workspace
-              </span>
-            )}
             {activeNavLinks.map((link) => {
               const isActive =
                 link.href === "/"
@@ -143,36 +140,36 @@ export function Navbar() {
           </nav>
 
           {/* Desktop Action Buttons */}
-          <div className="hidden md:flex items-center space-x-4">
+          <div className="hidden md:flex items-center space-x-3">
             {user ? (
               <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="cursor-pointer rounded-full"
-                    />
-                  }
-                >
-                  <UserIcon className="size-4" />
-                  <span className="sr-only">Account menu</span>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="end"
-                  sideOffset={10}
-                  className="w-44 p-1.5"
-                >
-                  <DropdownMenuItem
-                    variant="destructive"
-                    onClick={handleSignOut}
-                    className="cursor-pointer gap-2.5 px-3 py-2"
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="cursor-pointer rounded-full"
+                      />
+                    }
                   >
-                    <LogOut className="size-4" />
-                    <span>Sign Out</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                    <UserIcon className="size-4" />
+                    <span className="sr-only">Account menu</span>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="end"
+                    sideOffset={10}
+                    className="w-44 p-1.5"
+                  >
+                    <DropdownMenuItem
+                      variant="destructive"
+                      onClick={handleSignOut}
+                      className="cursor-pointer gap-2.5 px-3 py-2"
+                    >
+                      <LogOut className="size-4" />
+                      <span>Sign Out</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
             ) : (
               <Button
                 className="font-medium transition-transform hover:-translate-y-0.5"
@@ -186,7 +183,7 @@ export function Navbar() {
 
           {/* Mobile Menu Toggle */}
           <div className="md:hidden flex items-center">
-            <Sheet>
+            <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
               <SheetTrigger
                 render={
                   <Button variant="ghost" size="icon" className="md:hidden" />
@@ -198,7 +195,11 @@ export function Navbar() {
               <SheetContent side="right" className="w-[300px] sm:w-[400px] bg-background border-l border-border">
                 <div className="flex flex-col h-full mt-4 ml-6">
                   {/* Brand */}
-                  <Link href="/" className="flex items-center gap-2 mb-8 mt-2">
+                  <Link
+                    href={user ? "/agents" : "/"}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center gap-2 mb-8 mt-2"
+                  >
                     <div className="flex items-center justify-center">
                       <Image src={Logo} alt="Logo" className="h-8 w-8 object-cover" />
                     </div>
@@ -209,11 +210,6 @@ export function Navbar() {
 
                   {/* Links */}
                   <nav className="flex flex-col space-y-2 flex-1">
-                    {user && (
-                      <span className="pb-1 text-[11px] font-semibold tracking-widest text-muted-foreground uppercase">
-                        Developer Workspace
-                      </span>
-                    )}
                     {activeNavLinks.map((link) => {
                       const isActive =
                         link.href === "/"
@@ -223,6 +219,7 @@ export function Navbar() {
                         <Link
                           key={link.name}
                           href={link.href}
+                          onClick={() => setIsMobileMenuOpen(false)}
                           className={cn(
                             "text-sm transition-colors py-3 border-b border-border/50",
                             isActive
@@ -241,7 +238,10 @@ export function Navbar() {
                     {user ? (
                       <Button
                         variant="outline"
-                        onClick={handleSignOut}
+                        onClick={() => {
+                          setIsMobileMenuOpen(false);
+                          void handleSignOut();
+                        }}
                         className="w-full cursor-pointer justify-center"
                       >
                         <LogOut className="mr-2 size-4" />
@@ -251,7 +251,12 @@ export function Navbar() {
                       <Button
                         variant="default"
                         className="w-full justify-center"
-                        render={<Link href="/login" />}
+                        render={
+                          <Link
+                            href="/login"
+                            onClick={() => setIsMobileMenuOpen(false)}
+                          />
+                        }
                         nativeButton={false}
                       >
                         Get Started
