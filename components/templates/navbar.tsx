@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { LogOut, Menu, User as UserIcon } from "lucide-react";
+import { LogOut, Menu, Sparkles, User as UserIcon } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import Logo from "@/components/assets/brandlogo.png"
 
@@ -142,7 +142,16 @@ export function Navbar() {
           {/* Desktop Action Buttons */}
           <div className="hidden md:flex items-center space-x-3">
             {user ? (
-              <DropdownMenu>
+              <>
+                <Button
+                  className="px-3.5 font-medium transition-transform hover:-translate-y-0.5"
+                  render={<Link href="/chat" />}
+                  nativeButton={false}
+                >
+
+                  <span>Try RAH</span>
+                </Button>
+                <DropdownMenu>
                   <DropdownMenuTrigger
                     render={
                       <Button
@@ -170,6 +179,7 @@ export function Navbar() {
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
+              </>
             ) : (
               <Button
                 className="font-medium transition-transform hover:-translate-y-0.5"
@@ -236,17 +246,33 @@ export function Navbar() {
                   {/* Actions */}
                   <div className="flex flex-col gap-2 mt-auto pb-12 pr-6">
                     {user ? (
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          setIsMobileMenuOpen(false);
-                          void handleSignOut();
-                        }}
-                        className="w-full cursor-pointer justify-center"
-                      >
-                        <LogOut className="mr-2 size-4" />
-                        <span>Sign Out</span>
-                      </Button>
+                      <>
+                        <Button
+                          variant="default"
+                          className="w-full justify-center"
+                          render={
+                            <Link
+                              href="/chat"
+                              onClick={() => setIsMobileMenuOpen(false)}
+                            />
+                          }
+                          nativeButton={false}
+                        >
+                          <Sparkles className="size-4" />
+                          <span>Try RAH</span>
+                        </Button>
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            setIsMobileMenuOpen(false);
+                            void handleSignOut();
+                          }}
+                          className="w-full cursor-pointer justify-center"
+                        >
+                          <LogOut className="mr-2 size-4" />
+                          <span>Sign Out</span>
+                        </Button>
+                      </>
                     ) : (
                       <Button
                         variant="default"
