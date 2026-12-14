@@ -17,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { createClient } from "@/lib/supabase/client";
+import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import {
   Sheet,
@@ -74,6 +75,11 @@ export function Navbar() {
     const supabase = createClient();
     await supabase.auth.signOut();
     setUser(null);
+    toast.add({
+      type: "success",
+      title: "Signed out",
+      description: "You have been signed out successfully.",
+    });
     router.push("/login");
     router.refresh();
   };

@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/themes/theme-provider";
 import { Footer } from "../components/templates/footer";
 import { Navbar } from "@/components/templates/navbar";
+import { Toaster } from "@/components/ui/toast";
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
@@ -45,9 +46,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         enableSystem
         disableTransitionOnChange
       >
-        <Navbar />
-        {children}
-        <Footer />
+        <Toaster>
+          <Navbar />
+          {children}
+          <Footer />
+        </Toaster>
       </ThemeProvider>
       </body>
     </html>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Agents } from "@/components/templates/agents";
+import { AgentProcess } from "@/components/templates/agent-process";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ export default async function AgentsPage() {
 
   return (
     <main className="flex flex-1 flex-col justify-center bg-background pt-16 font-sans">
+      <AgentProcess />
       <Agents />
     </main>
   );

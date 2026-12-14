@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { toast } from "@/components/ui/toast";
 import { createClient } from "@/lib/supabase/client";
 
 interface AuthFormProps {
@@ -85,6 +86,11 @@ export function AuthForm({ mode, initialError }: AuthFormProps) {
           return;
         }
 
+        toast.add({
+          type: "success",
+          title: "Signed in successfully",
+          description: "Welcome back to DAI.",
+        });
         router.push("/agents");
         router.refresh();
       } else {
@@ -102,9 +108,19 @@ export function AuthForm({ mode, initialError }: AuthFormProps) {
         }
 
         if (data.session) {
+          toast.add({
+            type: "success",
+            title: "Account created",
+            description: "Welcome to DAI!",
+          });
           router.push("/agents");
           router.refresh();
         } else {
+          toast.add({
+            type: "info",
+            title: "Check your inbox",
+            description: "Confirm your email address before signing in.",
+          });
           setSuccessMessage(
             "Account created. Please check your email inbox to confirm your address before signing in."
           );
